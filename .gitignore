@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.jar
+states/
+*_TTrace_*
+candidate-results/

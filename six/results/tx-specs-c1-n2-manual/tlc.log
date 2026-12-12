@@ -1,0 +1,100 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 8255223753377811424 with 1 worker on 2 cores with 683MB heap and 64MB offheap memory [pid: 13] (Linux 6.18.64 amd64, Debian 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file ./Compare.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/Sequences.tla
+Parsing file ./Inputs.tla
+Parsing file ./MPSC.tla
+Parsing file ./Recovered.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module Inputs
+Semantic processing of module MPSC
+Semantic processing of module Recovered
+Semantic processing of module Compare
+Starting... (2026-12-12 13:56:44)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-12 13:56:44.
+Error: Invariant SameOutput is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ expected = "init"
+/\ actual = "init"
+/\ right = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<>>,
+  reader |-> "none",
+  queue |-> <<>>,
+  ready |-> {},
+  fault |-> FALSE ]
+/\ left = [live |-> 0..1, closed |-> FALSE, buf |-> <<>>, wait |-> <<>>, reader |-> FALSE]
+/\ last = "init"
+
+State 2: <Advance line 17, col 8 to line 21, col 25 of module Compare>
+/\ expected = "sent"
+/\ actual = "sent"
+/\ right = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  reader |-> "none",
+  queue |-> <<>>,
+  ready |-> {},
+  fault |-> FALSE ]
+/\ left = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  wait |-> <<>>,
+  reader |-> FALSE ]
+/\ last = <<"send", 0, 0>>
+
+State 3: <Advance line 17, col 8 to line 21, col 25 of module Compare>
+/\ expected = "pending"
+/\ actual = "pending"
+/\ right = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  reader |-> "none",
+  queue |-> <<[val |-> 0, id |-> 0]>>,
+  ready |-> {},
+  fault |-> FALSE ]
+/\ left = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  wait |-> <<<<0, 0>>>>,
+  reader |-> FALSE ]
+/\ last = <<"send", 0, 0>>
+
+State 4: <Advance line 17, col 8 to line 21, col 25 of module Compare>
+/\ expected = "ok"
+/\ actual = "ok"
+/\ right = [ live |-> 0..1,
+  closed |-> TRUE,
+  buf |-> <<0>>,
+  reader |-> "none",
+  queue |-> <<[val |-> 0, id |-> 0]>>,
+  ready |-> {},
+  fault |-> FALSE ]
+/\ left = [ live |-> 0..1,
+  closed |-> TRUE,
+  buf |-> <<0>>,
+  wait |-> <<<<0, 0>>>>,
+  reader |-> FALSE ]
+/\ last = <<"close">>
+
+State 5: <Advance line 17, col 8 to line 21, col 25 of module Compare>
+/\ expected = "closed"
+/\ actual = "pending"
+/\ right = [ live |-> 0..1,
+  closed |-> TRUE,
+  buf |-> <<0>>,
+  reader |-> "none",
+  queue |-> <<[val |-> 0, id |-> 0]>>,
+  ready |-> {},
+  fault |-> FALSE ]
+/\ left = [live |-> 0..1, closed |-> TRUE, buf |-> <<0>>, wait |-> <<>>, reader |-> FALSE]
+/\ last = <<"resume_send", 0>>
+
+1455 states generated, 449 distinct states found, 344 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 14 and the 95th percentile is 14).
+Finished in 00s at (2026-12-12 13:56:45)

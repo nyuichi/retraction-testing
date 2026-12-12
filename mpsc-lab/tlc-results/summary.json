@@ -1,0 +1,411 @@
+{
+  "jar_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "runs": [
+    {
+      "variant": "original",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": true,
+      "extracted": 240,
+      "trace": [],
+      "distinct": 2953,
+      "log": "c1-n2-manual-original.log"
+    },
+    {
+      "variant": "lost_handoff",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 272,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(B, 0)",
+        "recv()",
+        "cancel_send(A)",
+        "resume_send(B)"
+      ],
+      "distinct": 2252,
+      "log": "c1-n2-manual-lost_handoff.log"
+    },
+    {
+      "variant": "barging",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 305,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "recv()",
+        "send(B, 0)"
+      ],
+      "distinct": 427,
+      "log": "c1-n2-manual-barging.log"
+    },
+    {
+      "variant": "close_sleep",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 256,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "close()",
+        "resume_send(A)"
+      ],
+      "distinct": 446,
+      "log": "c1-n2-manual-close_sleep.log"
+    },
+    {
+      "variant": "drop_sleep",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 240,
+      "trace": [
+        "recv()",
+        "drop(A)",
+        "drop(B)",
+        "resume_recv()"
+      ],
+      "distinct": 1164,
+      "log": "c1-n2-manual-drop_sleep.log"
+    },
+    {
+      "variant": "lifo",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 256,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(B, 0)",
+        "recv()",
+        "resume_send(A)"
+      ],
+      "distinct": 1187,
+      "log": "c1-n2-manual-lifo.log"
+    },
+    {
+      "variant": "discard",
+      "capacity": 1,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 240,
+      "trace": [
+        "send(A, 0)",
+        "close()",
+        "recv()"
+      ],
+      "distinct": 157,
+      "log": "c1-n2-manual-discard.log"
+    },
+    {
+      "variant": "original",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": true,
+      "extracted": 1120,
+      "trace": [],
+      "distinct": 13777,
+      "log": "c2-n2-manual-original.log"
+    },
+    {
+      "variant": "lost_handoff",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 1312,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(B, 0)",
+        "recv()",
+        "cancel_send(A)",
+        "resume_send(B)"
+      ],
+      "distinct": 5624,
+      "log": "c2-n2-manual-lost_handoff.log"
+    },
+    {
+      "variant": "barging",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 1313,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(A, 0)",
+        "recv()",
+        "send(B, 0)"
+      ],
+      "distinct": 1123,
+      "log": "c2-n2-manual-barging.log"
+    },
+    {
+      "variant": "close_sleep",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 1216,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(A, 0)",
+        "close()",
+        "resume_send(A)"
+      ],
+      "distinct": 1142,
+      "log": "c2-n2-manual-close_sleep.log"
+    },
+    {
+      "variant": "drop_sleep",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 1120,
+      "trace": [
+        "recv()",
+        "drop(A)",
+        "drop(B)",
+        "resume_recv()"
+      ],
+      "distinct": 1079,
+      "log": "c2-n2-manual-drop_sleep.log"
+    },
+    {
+      "variant": "lifo",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 1216,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(B, 0)",
+        "recv()",
+        "resume_send(A)"
+      ],
+      "distinct": 2924,
+      "log": "c2-n2-manual-lifo.log"
+    },
+    {
+      "variant": "discard",
+      "capacity": 2,
+      "senders": 2,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 1120,
+      "trace": [
+        "send(A, 0)",
+        "close()",
+        "recv()"
+      ],
+      "distinct": 145,
+      "log": "c2-n2-manual-discard.log"
+    },
+    {
+      "variant": "original",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": true,
+      "extracted": 48,
+      "trace": [],
+      "distinct": 391,
+      "log": "c1-n1-manual-original.log"
+    },
+    {
+      "variant": "lost_handoff",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": true,
+      "extracted": 48,
+      "trace": [],
+      "distinct": 391,
+      "log": "c1-n1-manual-lost_handoff.log"
+    },
+    {
+      "variant": "barging",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": true,
+      "extracted": 48,
+      "trace": [],
+      "distinct": 391,
+      "log": "c1-n1-manual-barging.log"
+    },
+    {
+      "variant": "close_sleep",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 48,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "close()",
+        "resume_send(A)"
+      ],
+      "distinct": 179,
+      "log": "c1-n1-manual-close_sleep.log"
+    },
+    {
+      "variant": "drop_sleep",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 48,
+      "trace": [
+        "recv()",
+        "drop(A)",
+        "resume_recv()"
+      ],
+      "distinct": 156,
+      "log": "c1-n1-manual-drop_sleep.log"
+    },
+    {
+      "variant": "lifo",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": true,
+      "extracted": 48,
+      "trace": [],
+      "distinct": 391,
+      "log": "c1-n1-manual-lifo.log"
+    },
+    {
+      "variant": "discard",
+      "capacity": 1,
+      "senders": 1,
+      "eager": false,
+      "equivalent": false,
+      "extracted": 48,
+      "trace": [
+        "send(A, 0)",
+        "close()",
+        "recv()"
+      ],
+      "distinct": 74,
+      "log": "c1-n1-manual-discard.log"
+    },
+    {
+      "variant": "original",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": true,
+      "extracted": 59,
+      "trace": [],
+      "distinct": 584,
+      "log": "c1-n2-eager-original.log"
+    },
+    {
+      "variant": "lost_handoff",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": true,
+      "extracted": 59,
+      "trace": [],
+      "distinct": 584,
+      "log": "c1-n2-eager-lost_handoff.log"
+    },
+    {
+      "variant": "barging",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": true,
+      "extracted": 59,
+      "trace": [],
+      "distinct": 584,
+      "log": "c1-n2-eager-barging.log"
+    },
+    {
+      "variant": "close_sleep",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": false,
+      "extracted": 99,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "close()"
+      ],
+      "distinct": 83,
+      "log": "c1-n2-eager-close_sleep.log"
+    },
+    {
+      "variant": "drop_sleep",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": false,
+      "extracted": 60,
+      "trace": [
+        "recv()",
+        "drop(A)",
+        "drop(B)"
+      ],
+      "distinct": 231,
+      "log": "c1-n2-eager-drop_sleep.log"
+    },
+    {
+      "variant": "lifo",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": false,
+      "extracted": 59,
+      "trace": [
+        "send(A, 0)",
+        "send(A, 0)",
+        "send(B, 0)",
+        "recv()"
+      ],
+      "distinct": 279,
+      "log": "c1-n2-eager-lifo.log"
+    },
+    {
+      "variant": "discard",
+      "capacity": 1,
+      "senders": 2,
+      "eager": true,
+      "equivalent": false,
+      "extracted": 59,
+      "trace": [
+        "send(A, 0)",
+        "close()",
+        "recv()"
+      ],
+      "distinct": 122,
+      "log": "c1-n2-eager-discard.log"
+    }
+  ]
+}

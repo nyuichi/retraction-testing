@@ -1,0 +1,97 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 7411439690605965296 with 1 worker on 2 cores with 683MB heap and 64MB offheap memory [pid: 310] (Linux 6.18.64 amd64, Debian 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file ./Audit.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/Sequences.tla
+Parsing file ./Inputs.tla
+Parsing file ./Executed.tla
+Parsing file ./MPSC.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module Inputs
+Semantic processing of module Executed
+Semantic processing of module MPSC
+Semantic processing of module Audit
+Starting... (2026-12-12 13:56:48)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-12 13:56:48.
+Error: Invariant SameOutput is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ state = [live |-> 0..1, closed |-> FALSE, buf |-> <<>>, wait |-> <<>>, reader |-> FALSE]
+/\ node = 0
+/\ actual = "init"
+/\ last = "init"
+/\ expected = "init"
+
+State 2: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  wait |-> <<>>,
+  reader |-> FALSE ]
+/\ node = 1
+/\ actual = "sent"
+/\ last = <<"send", 0, 0>>
+/\ expected = "sent"
+
+State 3: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  wait |-> <<<<0, 0>>>>,
+  reader |-> FALSE ]
+/\ node = 7
+/\ actual = "pending"
+/\ last = <<"send", 0, 0>>
+/\ expected = "pending"
+
+State 4: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  wait |-> <<<<0, 0>>, <<1, 0>>>>,
+  reader |-> FALSE ]
+/\ node = 29
+/\ actual = "pending"
+/\ last = <<"send", 1, 0>>
+/\ expected = "pending"
+
+State 5: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<>>,
+  wait |-> <<<<0, 0>>, <<1, 0>>>>,
+  reader |-> FALSE ]
+/\ node = 89
+/\ actual = "item0"
+/\ last = <<"recv">>
+/\ expected = "item0"
+
+State 6: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<>>,
+  wait |-> <<<<1, 0>>>>,
+  reader |-> FALSE ]
+/\ node = 176
+/\ actual = "cancelled"
+/\ last = <<"cancel_send", 0>>
+/\ expected = "cancelled"
+
+State 7: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [ live |-> 0..1,
+  closed |-> FALSE,
+  buf |-> <<0>>,
+  wait |-> <<>>,
+  reader |-> FALSE ]
+/\ node = 176
+/\ actual = "pending"
+/\ last = <<"resume_send", 1>>
+/\ expected = "sent"
+
+16632 states generated, 2255 distinct states found, 1066 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 14 and the 95th percentile is 13).
+Finished in 01s at (2026-12-12 13:56:48)
+Encountered an exception while attempt to validate /tmp/Sequences.tla - /tmp/Sequences.tla (No such file or directory)

@@ -1,0 +1,53 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed -7201710447555995666 with 1 worker on 2 cores with 683MB heap and 64MB offheap memory [pid: 1772] (Linux 6.18.64 amd64, Debian 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file ./Audit.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/Sequences.tla
+Parsing file ./Inputs.tla
+Parsing file ./Executed.tla
+Parsing file ./MPSC.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module Inputs
+Semantic processing of module Executed
+Semantic processing of module MPSC
+Semantic processing of module Audit
+Starting... (2026-12-12 13:57:07)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-12 13:57:07.
+Error: Invariant SameOutput is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ state = [live |-> 0..0, closed |-> FALSE, buf |-> <<>>, wait |-> <<>>, reader |-> FALSE]
+/\ node = 0
+/\ actual = "init"
+/\ last = "init"
+/\ expected = "init"
+
+State 2: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [live |-> 0..0, closed |-> FALSE, buf |-> <<>>, wait |-> <<>>, reader |-> TRUE]
+/\ node = 3
+/\ actual = "pending"
+/\ last = <<"recv">>
+/\ expected = "pending"
+
+State 3: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [live |-> {}, closed |-> FALSE, buf |-> <<>>, wait |-> <<>>, reader |-> TRUE]
+/\ node = 18
+/\ actual = "ok"
+/\ last = <<"drop", 0>>
+/\ expected = "ok"
+
+State 4: <Advance line 15, col 8 to line 19, col 24 of module Audit>
+/\ state = [live |-> {}, closed |-> FALSE, buf |-> <<>>, wait |-> <<>>, reader |-> FALSE]
+/\ node = 18
+/\ actual = "pending"
+/\ last = <<"resume_recv">>
+/\ expected = "eof"
+
+307 states generated, 168 distinct states found, 133 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 0, the maximum 9 and the 95th percentile is 9).
+Finished in 00s at (2026-12-12 13:57:07)
+Encountered an exception while attempt to validate /tmp/Naturals.tla - /tmp/Naturals.tla (No such file or directory)
+Encountered an exception while attempt to validate /tmp/Sequences.tla - /tmp/Sequences.tla (No such file or directory)

@@ -1,0 +1,90 @@
+[
+  {
+    "mode": "replay",
+    "capacity": 1,
+    "senders": 2,
+    "eager": false,
+    "inputs": 14,
+    "implementation_states": 240,
+    "tlc_states": 2953,
+    "equivalent": true,
+    "log": "replay-c1-n2-manual/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 1,
+    "senders": 1,
+    "eager": false,
+    "inputs": 9,
+    "implementation_states": 48,
+    "tlc_states": 391,
+    "equivalent": true,
+    "log": "replay-c1-n1-manual/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 1,
+    "senders": 2,
+    "eager": true,
+    "inputs": 14,
+    "implementation_states": 59,
+    "tlc_states": 761,
+    "equivalent": true,
+    "log": "replay-c1-n2-eager/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 1,
+    "senders": 1,
+    "eager": true,
+    "inputs": 9,
+    "implementation_states": 17,
+    "tlc_states": 144,
+    "equivalent": true,
+    "log": "replay-c1-n1-eager/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 2,
+    "senders": 2,
+    "eager": false,
+    "inputs": 14,
+    "implementation_states": 560,
+    "tlc_states": 6889,
+    "equivalent": true,
+    "log": "replay-c2-n2-manual/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 2,
+    "senders": 1,
+    "eager": false,
+    "inputs": 9,
+    "implementation_states": 104,
+    "tlc_states": 849,
+    "equivalent": true,
+    "log": "replay-c2-n1-manual/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 2,
+    "senders": 2,
+    "eager": true,
+    "inputs": 14,
+    "implementation_states": 123,
+    "tlc_states": 1587,
+    "equivalent": true,
+    "log": "replay-c2-n2-eager/tlc.log"
+  },
+  {
+    "mode": "replay",
+    "capacity": 2,
+    "senders": 1,
+    "eager": true,
+    "inputs": 9,
+    "implementation_states": 37,
+    "tlc_states": 312,
+    "equivalent": true,
+    "log": "replay-c2-n1-eager/tlc.log"
+  }
+]

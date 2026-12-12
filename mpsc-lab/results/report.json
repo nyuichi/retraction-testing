@@ -1,0 +1,774 @@
+[
+  {
+    "capacity": 1,
+    "senders": 2,
+    "eager": false,
+    "alphabet": 14,
+    "specification": 240,
+    "spec_min": 168,
+    "variants": {
+      "original": {
+        "states": 240,
+        "minimal": 168,
+        "pairs_discovered": 240,
+        "equivalent": true,
+        "witness": []
+      },
+      "lost_handoff": {
+        "states": 272,
+        "minimal": 178,
+        "pairs_discovered": 236,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "send(B, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            [
+              "item",
+              0
+            ]
+          ],
+          [
+            "cancel_send(A)",
+            "cancelled",
+            "cancelled"
+          ],
+          [
+            "resume_send(B)",
+            "sent",
+            "pending"
+          ]
+        ]
+      },
+      "barging": {
+        "states": 305,
+        "minimal": 233,
+        "pairs_discovered": 93,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            [
+              "item",
+              0
+            ]
+          ],
+          [
+            "send(B, 0)",
+            "pending",
+            "sent"
+          ]
+        ]
+      },
+      "close_sleep": {
+        "states": 256,
+        "minimal": 182,
+        "pairs_discovered": 96,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "close()",
+            "ok",
+            "ok"
+          ],
+          [
+            "resume_send(A)",
+            "closed",
+            "pending"
+          ]
+        ]
+      },
+      "drop_sleep": {
+        "states": 240,
+        "minimal": 169,
+        "pairs_discovered": 174,
+        "equivalent": false,
+        "witness": [
+          [
+            "recv()",
+            "pending",
+            "pending"
+          ],
+          [
+            "drop(A)",
+            "ok",
+            "ok"
+          ],
+          [
+            "drop(B)",
+            "ok",
+            "ok"
+          ],
+          [
+            "resume_recv()",
+            "eof",
+            "pending"
+          ]
+        ]
+      },
+      "lifo": {
+        "states": 256,
+        "minimal": 168,
+        "pairs_discovered": 184,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "send(B, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            [
+              "item",
+              0
+            ]
+          ],
+          [
+            "resume_send(A)",
+            "sent",
+            "pending"
+          ]
+        ]
+      },
+      "discard": {
+        "states": 240,
+        "minimal": 136,
+        "pairs_discovered": 49,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "close()",
+            "ok",
+            "ok"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            "eof"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "capacity": 1,
+    "senders": 2,
+    "eager": true,
+    "alphabet": 11,
+    "specification": 59,
+    "spec_min": 56,
+    "variants": {
+      "original": {
+        "states": 59,
+        "minimal": 56,
+        "pairs_discovered": 59,
+        "equivalent": true,
+        "witness": []
+      },
+      "lost_handoff": {
+        "states": 59,
+        "minimal": 56,
+        "pairs_discovered": 59,
+        "equivalent": true,
+        "witness": []
+      },
+      "barging": {
+        "states": 59,
+        "minimal": 56,
+        "pairs_discovered": 59,
+        "equivalent": true,
+        "witness": []
+      },
+      "close_sleep": {
+        "states": 99,
+        "minimal": 72,
+        "pairs_discovered": 28,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            [
+              "sent"
+            ],
+            [
+              "sent"
+            ]
+          ],
+          [
+            "send(A, 0)",
+            [
+              "pending"
+            ],
+            [
+              "pending"
+            ]
+          ],
+          [
+            "close()",
+            [
+              "ok",
+              [
+                "resume_send(A)",
+                "closed"
+              ]
+            ],
+            [
+              "ok"
+            ]
+          ]
+        ]
+      },
+      "drop_sleep": {
+        "states": 60,
+        "minimal": 57,
+        "pairs_discovered": 56,
+        "equivalent": false,
+        "witness": [
+          [
+            "recv()",
+            [
+              "pending"
+            ],
+            [
+              "pending"
+            ]
+          ],
+          [
+            "drop(A)",
+            [
+              "ok"
+            ],
+            [
+              "ok"
+            ]
+          ],
+          [
+            "drop(B)",
+            [
+              "ok",
+              [
+                "resume_recv()",
+                "eof"
+              ]
+            ],
+            [
+              "ok"
+            ]
+          ]
+        ]
+      },
+      "lifo": {
+        "states": 59,
+        "minimal": 56,
+        "pairs_discovered": 57,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            [
+              "sent"
+            ],
+            [
+              "sent"
+            ]
+          ],
+          [
+            "send(A, 0)",
+            [
+              "pending"
+            ],
+            [
+              "pending"
+            ]
+          ],
+          [
+            "send(B, 0)",
+            [
+              "pending"
+            ],
+            [
+              "pending"
+            ]
+          ],
+          [
+            "recv()",
+            [
+              [
+                "item",
+                0
+              ],
+              [
+                "resume_send(A)",
+                "sent"
+              ]
+            ],
+            [
+              [
+                "item",
+                0
+              ],
+              [
+                "resume_send(B)",
+                "sent"
+              ]
+            ]
+          ]
+        ]
+      },
+      "discard": {
+        "states": 59,
+        "minimal": 50,
+        "pairs_discovered": 38,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            [
+              "sent"
+            ],
+            [
+              "sent"
+            ]
+          ],
+          [
+            "close()",
+            [
+              "ok"
+            ],
+            [
+              "ok"
+            ]
+          ],
+          [
+            "recv()",
+            [
+              [
+                "item",
+                0
+              ]
+            ],
+            [
+              "eof"
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "capacity": 1,
+    "senders": 1,
+    "eager": false,
+    "alphabet": 9,
+    "specification": 48,
+    "spec_min": 36,
+    "variants": {
+      "original": {
+        "states": 48,
+        "minimal": 36,
+        "pairs_discovered": 48,
+        "equivalent": true,
+        "witness": []
+      },
+      "lost_handoff": {
+        "states": 48,
+        "minimal": 36,
+        "pairs_discovered": 48,
+        "equivalent": true,
+        "witness": []
+      },
+      "barging": {
+        "states": 48,
+        "minimal": 36,
+        "pairs_discovered": 48,
+        "equivalent": true,
+        "witness": []
+      },
+      "close_sleep": {
+        "states": 48,
+        "minimal": 36,
+        "pairs_discovered": 38,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "close()",
+            "ok",
+            "ok"
+          ],
+          [
+            "resume_send(A)",
+            "closed",
+            "pending"
+          ]
+        ]
+      },
+      "drop_sleep": {
+        "states": 48,
+        "minimal": 37,
+        "pairs_discovered": 36,
+        "equivalent": false,
+        "witness": [
+          [
+            "recv()",
+            "pending",
+            "pending"
+          ],
+          [
+            "drop(A)",
+            "ok",
+            "ok"
+          ],
+          [
+            "resume_recv()",
+            "eof",
+            "pending"
+          ]
+        ]
+      },
+      "lifo": {
+        "states": 48,
+        "minimal": 36,
+        "pairs_discovered": 48,
+        "equivalent": true,
+        "witness": []
+      },
+      "discard": {
+        "states": 48,
+        "minimal": 28,
+        "pairs_discovered": 23,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "close()",
+            "ok",
+            "ok"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            "eof"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "capacity": 2,
+    "senders": 2,
+    "eager": false,
+    "alphabet": 14,
+    "specification": 560,
+    "spec_min": 392,
+    "variants": {
+      "original": {
+        "states": 1120,
+        "minimal": 392,
+        "pairs_discovered": 1120,
+        "equivalent": true,
+        "witness": []
+      },
+      "lost_handoff": {
+        "states": 1312,
+        "minimal": 466,
+        "pairs_discovered": 663,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "send(B, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            [
+              "item",
+              0
+            ]
+          ],
+          [
+            "cancel_send(A)",
+            "cancelled",
+            "cancelled"
+          ],
+          [
+            "resume_send(B)",
+            "sent",
+            "pending"
+          ]
+        ]
+      },
+      "barging": {
+        "states": 1313,
+        "minimal": 503,
+        "pairs_discovered": 223,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            [
+              "item",
+              0
+            ]
+          ],
+          [
+            "send(B, 0)",
+            "pending",
+            "sent"
+          ]
+        ]
+      },
+      "close_sleep": {
+        "states": 1216,
+        "minimal": 430,
+        "pairs_discovered": 226,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "close()",
+            "ok",
+            "ok"
+          ],
+          [
+            "resume_send(A)",
+            "closed",
+            "pending"
+          ]
+        ]
+      },
+      "drop_sleep": {
+        "states": 1120,
+        "minimal": 393,
+        "pairs_discovered": 219,
+        "equivalent": false,
+        "witness": [
+          [
+            "recv()",
+            "pending",
+            "pending"
+          ],
+          [
+            "drop(A)",
+            "ok",
+            "ok"
+          ],
+          [
+            "drop(B)",
+            "ok",
+            "ok"
+          ],
+          [
+            "resume_recv()",
+            "eof",
+            "pending"
+          ]
+        ]
+      },
+      "lifo": {
+        "states": 1216,
+        "minimal": 416,
+        "pairs_discovered": 451,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "send(A, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "send(B, 0)",
+            "pending",
+            "pending"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            [
+              "item",
+              0
+            ]
+          ],
+          [
+            "resume_send(A)",
+            "sent",
+            "pending"
+          ]
+        ]
+      },
+      "discard": {
+        "states": 1120,
+        "minimal": 296,
+        "pairs_discovered": 46,
+        "equivalent": false,
+        "witness": [
+          [
+            "send(A, 0)",
+            "sent",
+            "sent"
+          ],
+          [
+            "close()",
+            "ok",
+            "ok"
+          ],
+          [
+            "recv()",
+            [
+              "item",
+              0
+            ],
+            "eof"
+          ]
+        ]
+      }
+    }
+  }
+]
