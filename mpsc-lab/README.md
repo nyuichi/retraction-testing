@@ -1,53 +1,39 @@
-# 非同期MPSCのレトラクションテスト
+# Exploring a bounded MPSC channel directly
 
-今回の実験では、送信待ちのタスクに空きが通知されても、タスクが実際に再開するまでにキャンセルされる場合を扱います。この間に別の操作を許すかどうかで、全探索しても検出できる不具合が変わりました。
+[日本語](README.ja.md)
 
-## TLCによる検査結果
+When a receive frees a slot, the first waiting sender can run. It may also be cancelled before it runs. The choice of scheduler determines whether the model can expose a missed wake-up in that interval.
 
-各行で基準実装と6種類の変異を1回ずつ検査しました。基準実装は全条件で仕様と一致しました。各数字は変異を区別できる最短の入力列の長さです。— はその入力体系では仕様と等価だったことを表します。
+## TLC results
 
-|容量・送信者・再開方式|通知引き継ぎ漏れ|割り込み送信|close時の通知漏れ|最終dropの通知漏れ|待ち順逆転|close時の破棄|
+Each row includes one baseline and six single-site mutations. The baseline passed every check. Numbers are shortest counterexample lengths. A dash means the mutation was indistinguishable under those inputs.
+
+| Capacity / senders / scheduler | Lost handoff | Bypass | Close misses senders | Drop misses reader | LIFO | Discard |
 |---|---:|---:|---:|---:|---:|---:|
-|1・2人・明示|6|4|4|4|5|3|
-|2・2人・明示|7|5|5|4|6|4|
-|1・1人・明示|—|—|3|3|—|3|
-|1・2人・即時|—|—|3|3|4|3|
+| 1 / 2 / manual | 6 | 4 | 4 | 4 | 5 | 3 |
+| 2 / 2 / manual | 7 | 5 | 5 | 4 | 6 | 4 |
+| 1 / 1 / manual | — | — | 3 | 3 | — | 3 |
+| 1 / 2 / eager | — | — | 3 | 3 | 4 | 3 |
 
-変異は実験用に一箇所ずつ加えました。AIが自然に起こした誤りの頻度や検出率を示すものではありません。
+For the [lost handoff](tlc-results/c1-n2-manual-lost_handoff.log), A fills the channel, then A and B queue. A receive wakes A, which cancels before running. B remains pending with a free slot. Trying to resume B leaves the mutated implementation in state 176. The eager scheduler completes A before cancellation is possible. The handoff test in [test_lab.py](test_lab.py) also exercises this sequence with asyncio tasks.
 
-### 通知引き継ぎ漏れの最短反例
+## Model and extraction
 
-容量1で A が送信し、次に A と B がこの順で送信を待ちます。受信者が1件受け取ると A が起床可能になります。ここで A の送信がキャンセルされます。空きがあるので B は送信できるはずです。
+- [MPSC.tla](tla/MPSC.tla) specifies the channel. The [Python reference](spec.py) is a separate cross-check. TLC never reads it.
+- [Channel](channel.py) stores a ring buffer, FIFO waiters and wake flags. Each endpoint can have one outstanding operation. Closing rejects new and uncommitted sends. The receiver drains buffered values before EOF on close or after all senders drop.
+- [extract.py](extract.py) serializes the complete core state and invokes each operation in every reachable state. The core uses atomic calls and messages 0 and 1. The asyncio adapter shares that core. We do not enumerate event-loop internals.
+- Manual scheduling exposes resumes as inputs. Eager scheduling scans A, B and the receiver until no call completes. At most three calls can complete, so three scans suffice. The eager alphabet omits explicit resumes here.
+- [check_tlc.py](check_tlc.py) emits the implementation table. [Equivalence.tla](tla/Equivalence.tla) checks matching responses for each shared input. Determinism makes this sufficient for all finite input sequences. Successful logs include TLC fingerprint collision estimates. The Python checker uses full state keys and shares the extractor.
 
-|操作|TLA+仕様|変異実装|
-|---|---|---|
-|send(A, 0)|sent|sent|
-|send(A, 0)|pending|pending|
-|send(B, 0)|pending|pending|
-|recv()|item0|item0|
-|cancel_send(A)|cancelled|cancelled|
-|resume_send(B)|sent|pending|
+## Refinement map
 
-変異ではキャンセル時の次の送信者への通知を省きました。最後の操作の前後で実装の状態番号は176のままです。B を繰り返し再開しても状態は変わりません。即時再開では受信操作の直後に A が送信を完了するので、この反例は構成できません。test_lab.py の test_handoff は実際の asyncio タスクでも基準実装と変異の差を再現します。
+For capacity two and two senders, [certify.py](certify.py) pairs states reached by matching input sequences. It constructs a function from 1,120 implementation states to 560 Python reference states and checks outputs and successor correspondence on all 15,680 transitions. Each reference state has two preimages. Implementation states 0 and 9 differ in ring position after one send and receive, yet both map to the initial reference state.
 
-## 何を検査したか
+Both machines minimize to 392 states. For example, queued message values after close cannot affect future responses. TLC uses the original tables before minimization.
 
-- 元仕様は tla/MPSC.tla です。最初に書いた Python 仕様も対照実験のために spec.py に残しました。TLCの検査では spec.py を読みません。
-- channel.py の Channel はリングバッファ、送信待ち行列、通知フラグを持ちます。メッセージは 0 と 1 の2値で、送信者ごとに1件、受信者も1件まで保留できます。待ち順は FIFO です。受信者の close は新規と未確定の送信を拒否し、確定済みの値は読み出せます。送信者がすべて drop された場合も、バッファが空になってから eof を返します。
-- extract.py は公開操作を全状態で実行し、実装の全フィールドを直列化した値で状態を区別します。元仕様や抽象化関数は参照しません。抽出対象は単一イベントループ上のコアです。内部で一度に実行される処理は原子的とします。実際の asyncio 版は同じコアに Event を渡します。イベントループそのものは全探索していません。
-- 明示再開では送信と受信の再開も外部入力にします。通知がない場合、再開を試みても pending です。即時再開では各操作後に A、B、受信者の順で停止するまで再開し、完了順と応答を観測します。保留中の処理が最大3個で、再開から新規の呼び出しは始まらないため、TLA+側では3周で十分です。
-- check_tlc.py は抽出した遷移表を Extracted.tla に出力します。Edges の各要素は次状態番号と応答の組です。受信成功は item0 と item1 に符号化します。tla/Equivalence.tla は両方に同じ操作を与え、TLC が SameOutput を全到達状態で検査します。両側とも各状態・各入力に応答と次状態が一つずつあるので、この不変条件は任意の有限入力列について応答列が一致することと同値です。TLCの状態数には直前の操作や出力も含まれます。
-- 入力の制約内では操作列長の上限はありません。公平性、内部スレッドの競合、一般の非決定的な仕様のトレース等価性や任意の容量についての証明は対象外です。TLCのフィンガープリント衝突の推定値は各成功ログにあります。別に、Pythonで完全な状態キーを使った直積探索を実行しました。両検査は抽出器を共有しています。
+## Reproduce
 
-## リファインメント写像
-
-容量2、送信者2人、明示再開では Python 仕様に560状態、実装に1,120状態があります。certify.py は二つの遷移表のみから同じ操作列で到達する状態同士を対応させ、実装から仕様への関数 f を構成します。全15,680遷移で応答の一致と f(δ実装(i,a)) = δ仕様(f(i),a) を確かめました。各仕様状態に実装状態がちょうど2個対応します。例えば初期状態0と1回送受信した後の状態9はリングの先頭が異なり、どちらも仕様の初期状態0に対応します。
-
-両機械は観測同値で最小化すると392状態になります。例えば閉鎖後の保留送信に付随するメッセージ値は将来の応答から識別できません。この最小化と写像構成は補足実験で、TLCの入力には最小化前の表を用いています。
-
-## 再現
-
-Python 3.12、OpenJDK 21、TLC 2.19 で実行しました。Python の追加パッケージは不要です。実験ディレクトリで、[公式リリース v1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) の jar を入手してください。jar 本体は同梱していません。
+Use Python 3.12 and OpenJDK 21 from this directory. Keep assertions enabled.
 
 ```sh
 curl -fL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o tla2tools.jar
@@ -58,25 +44,22 @@ python3 verify.py
 python3 -m unittest -v
 ```
 
-check_tlc.py は28回分の検査を実行します。変異で不変条件違反が出るのは予定どおりです。短縮版は --quick で基準と通知引き継ぎ漏れだけを2容量で実行します。verify.py は通常版と Python の判定・最短反例長を照合します。テスト、写像の確認には assert を使うので Python の最適化を無効にしてください。
-
-既存の検査入力でTLCだけを直接実行する場合は次のようにします。基準は original、通知引き継ぎ漏れは lost_handoff です。
+The full run covers 28 cases. Use `--quick` for the baseline and lost handoff at both capacities. To replay one saved model directly, run the following commands.
 
 ```sh
 cd tlc-results/c1-n2-manual-original
 java -XX:+UseParallelGC -Xmx768m -Xss4m -cp ../../tla2tools.jar tlc2.TLC -workers 1 -fp 0 -config Equivalence.cfg Equivalence.tla
 ```
 
-- tlc-results/summary.json と各 .log に28件の判定と実際のトレースがあります。4件は実行用の .tla と .cfg も同梱しました。
-- results/report.json にPython側の比較、results/ と results/capacity2/ に遷移表と写像があります。遷移表の行は状態番号順、列は actions 順です。refinement.json の配列添字は実装状態、値は states.json の仕様状態番号です。
+See the [TLC summary](tlc-results/summary.json) and [Python results](results/report.json). The tables in results/ and results/capacity2/ use state IDs for rows and the recorded action order for columns. The entry at index i in refinement.json gives the reference state ID for implementation state i.
 
-## AIレビュー方式との比較
+## Optional review exercise
 
-別のAIによるTLA+仕様の復元結果は [別実験](../six/README.md) にまとめました。以下はPythonで仕様を復元する場合の補助ツールです。実装と入出力規約だけを渡す準備として、次のコマンドで1実装ずつレビュー用資料を作れます。元仕様、正解、差分、以前の会話を見せずに別々の文脈で実施します。
+The [six-agent experiment](../six/README.md) used TLA+. The following helper instead accepts a Python model. Give the packet alone to a fresh reviewer.
 
 ```sh
 python3 review.py packet lost_handoff review.zip
 python3 review.py score lost_handoff candidate.py --jar tla2tools.jar
 ```
 
-レビューの出力はPythonとして実行するため、内容を確認した信頼できるファイルだけを使用してください。score は両容量で、TLCにより元仕様と復元仕様を比較し、Pythonで実装と復元仕様を比較します。後者が不一致なら終了コード1です。前者の判定は画面と candidate-results/ のログに出ます。候補が5万状態を超える場合は判定を打ち切ります。採点器の動作確認には対照の spec.py を使いました。変異が元仕様に反することを、復元の失敗と区別できます。
+Review candidate code before executing it. The scorer compares the candidate with the implementation in Python and optionally with the TLA+ reference in TLC. Exit status 1 indicates a disagreement with the implementation. TLC verdicts appear in the console and candidate-results/. Candidate exploration stops at 50,000 states. We tested the scorer with spec.py.

@@ -1,15 +1,35 @@
-# MPSCの仕様を独立したコードレビューで復元する
+# Recovering an MPSC specification from code
 
-## 実験の手順
+[日本語](README.ja.md)
 
-1. 元の MPSC.tla を新しい会話履歴の実装担当に与えました。Python の Channel(capacity, senders, eager) と dispatch(action) という公開インターフェース、有限で直列化できる状態、メッセージを0と1に限ることを指定しました。成果物は trial1/channel.py です。
-2. 会話履歴を引き継がない別の復元担当に、このファイルだけを入力資料として与えました。実行せずコードを読んで、意図を補わずに実際の振る舞いを記述するよう指示しました。TLA+のモジュール名、定数名、Initial、Dispatch(s,a) の返値の形式、タプルの符号化とメッセージの範囲を指定しました。元仕様、遷移表、テスト結果は渡していません。ファイルへのアクセスは指示で分離し、OS上の作業領域は共有しました。成果物は trial2/Recovered.tla です。
-3. Compare.tla で元仕様と復元仕様をそれぞれ INSTANCE し、同じ入力を与え、各ステップの応答の一致を SameOutput として検査します。両仕様とも外から再開操作を指定するか、所定の順で再開するため、固定された状態と入力に対する次状態と応答は一意です。したがって全到達状態での応答の一致は任意の有限入力列に対する観測同値性を意味します。仕様同士の比較には実装の全状態列挙も抽象化関数も用いません。
-4. 追加の対照実験では Python オブジェクトを pickle で複製し、各状態で全入力を実行して遷移表を作ります。Audit.tla を用いて元仕様と実行結果、復元仕様と実行結果を別々に検査します。復元担当にこの表を見せることはありません。
+One agent read [MPSC.tla](MPSC.tla) and wrote [channel.py](trial1/channel.py). A second agent received only the implementation and interface conventions. It produced [Recovered.tla](trial2/Recovered.tla) by static inspection. The agents had separate conversation histories and shared a filesystem. We restricted access by instruction. Both first drafts went straight into the checks. See [prompts](prompts.md).
 
-## 再現方法
+## How the checks work
 
-Python 3.12 と OpenJDK 21、TLC 2.19 で実行しました。jar は同梱していません。[公式リリース](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4)から取得できます。
+[Compare.tla](Compare.tla) runs both specifications on the same operations. Each state and input determines one response and successor. Checking `SameOutput` at every reachable pair therefore checks response equality for every finite input sequence.
+
+For an independent audit, we clone each Python state with pickle and run every operation. [Audit.tla](Audit.tla) compares the resulting table with each specification separately. The recovery agent never saw the table.
+
+## Results
+
+All three comparisons passed in every configuration. TLC states include the last action and outputs. The reference scans for completions three times. The recovered model recurses until a scan yields no new completions.
+
+| Capacity | Senders | Scheduling | Python states | TLC states comparing specifications |
+|---|---|---|---:|---:|
+|1|2|Manual|240|2953|
+|1|1|Manual|48|391|
+|1|2|Eager|59|761|
+|1|1|Eager|17|144|
+|2|2|Manual|560|6889|
+|2|1|Manual|104|849|
+|2|2|Eager|123|1587|
+|2|1|Eager|37|312|
+
+The input alphabet includes repeated calls while busy, calls after drop, and explicit resumes in both modes. There are nine operations with one sender and fourteen with two. In eager mode the fixed scan also checks sender B when only A exists. That check returns idle.
+
+## Replay
+
+Run from this directory with Python 3.12 and OpenJDK 21.
 
 ```sh
 curl -fL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o tla2tools.jar
@@ -18,25 +38,4 @@ python3 run.py tla2tools.jar specs
 python3 run.py tla2tools.jar audit replay
 ```
 
-実行済みの各条件は results/ 以下に独立した TLA+ モジュール、設定、ログの組として保存しています。specs は仕様同士、audit は元仕様と実行結果、replay は復元仕様と実行結果です。各モードの JSON に集計があります。TLC の状態数には直前の操作と応答も含みます。
-
-## 検査範囲
-
-容量1・2、送信者1・2人、再開方式2通りの直積です。受信者は1人です。引数が有効な全操作を許し、保留中の二重呼び出しや送信者を破棄した後の操作も含めます。送信者1人なら9入力、2人なら14入力です。即時再開でも明示的な再開操作を入力から除外していません。送信者1人かつ即時再開の場合は元仕様の固定スキャン順のうち不在の送信者は常に idle になります。
-
-対象は非同期APIを模した逐次実行の状態機械です。実際のランタイムの通知処理、スレッド競合、スケジューラの公平性や活性は検査範囲外です。TLC のフィンガープリント衝突の推定値は成功ログにあります。単一の実装と復元の試行であり、欠陥検出率を測る実験ではありません。
-
-## 実行結果
-
-3種類の比較すべてで全条件に合格しました。元仕様の即時再開は3周固定で、復元仕様は新たな完了がなくなるまで再帰します。実装と復元仕様は両担当が提出した初稿のままです。
-
-|容量|送信者|再開|実装状態数|仕様同士のTLC状態数|
-|---|---|---|---:|---:|
-|1|2|明示|240|2953|
-|1|1|明示|48|391|
-|1|2|即時|59|761|
-|1|1|即時|17|144|
-|2|2|明示|560|6889|
-|2|1|明示|104|849|
-|2|2|即時|123|1587|
-|2|1|即時|37|312|
+See [specification comparison](results/specs.json), [original vs. execution](results/audit.json), and [recovery vs. execution](results/replay.json). Each run directory contains the TLA+ modules, configuration and TLC log. The model treats operations as atomic. It does not address fairness, liveness or races inside the runtime.
